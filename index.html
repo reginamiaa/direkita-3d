@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Direkita 3D — Ultra-lightweight interactive 3D yoga posture studio crafted for smooth 60fps exploration on any phone, tablet, or desktop." />
+  <meta name="theme-color" content="#F5F1EA" />
+  <title>DIREKITA 3D — Interactive Lightweight 3D Yoga Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#studio" class="brand" aria-label="Direkita 3D Home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">DIREKITA <em>3D</em></span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#studio">3D Studio</a>
+        <a href="#architecture">Performance</a>
+        <a href="#library">Postures</a>
+        <a href="#flow-builder">Flow Builder</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-pill" type="button" aria-label="Toggle evening dusk theme" title="Toggle Daylight / Dusk">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span id="themeLabel">Dusk</span>
+        </button>
+        <a href="#flow-builder" class="btn-primary btn-sm">Build Flow</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Interactive 3D Hero Studio -->
+    <section id="studio" class="hero-section">
+      <div class="container hero-grid">
+        <!-- Interactive 3D Stage Column -->
+        <div class="stage-column">
+          <div class="stage-shell" id="stageShell">
+            <canvas id="yogaCanvas" aria-label="Interactive 3D yoga posture sculpture. Drag to orbit around the posture."></canvas>
+
+            <!-- Live lightweight telemetry -->
+            <div class="stage-badge" id="perfBadge" aria-live="polite">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="perfText">60 FPS · ~3.2k tris · 0 KB models</span>
+            </div>
+
+            <!-- Top-right camera & guide controls -->
+            <div class="stage-toolbar" role="toolbar" aria-label="3D view controls">
+              <div class="seg-group" aria-label="Camera angle presets">
+                <button type="button" class="seg-btn active" data-view="studio">3/4</button>
+                <button type="button" class="seg-btn" data-view="front">Front</button>
+                <button type="button" class="seg-btn" data-view="side">Side</button>
+                <button type="button" class="seg-btn" data-view="top">Top</button>
+              </div>
+              <div class="seg-group">
+                <button type="button" class="seg-btn" id="btnGuides" aria-pressed="false" title="Show 3D alignment lines">Guides</button>
+                <button type="button" class="seg-btn" id="btnSpin" aria-pressed="false" title="Slow 360 orbit">Orbit</button>
+              </div>
+              <div class="seg-group zoom-group" aria-label="Zoom controls">
+                <button type="button" class="seg-btn" id="btnZoomOut" aria-label="Zoom out">&minus;</button>
+                <button type="button" class="seg-btn" id="btnZoomIn" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+
+            <!-- Active Flow Banner (visible when Auto-Flow / Custom Flow is running) -->
+            <div class="flow-status-bar hidden" id="flowStatusBar">
+              <span id="flowStatusText">Flow active</span>
+              <div class="flow-progress-track">
+                <div class="flow-progress-fill" id="flowProgressFill"></div>
+              </div>
+              <button type="button" class="flow-stop-btn" id="flowStopBtn">Stop</button>
+            </div>
+
+            <!-- Bottom-left material finish selector -->
+            <div class="material-picker" role="group" aria-label="Sculpture material finish">
+              <button type="button" class="swatch active" data-mat="alabaster" title="Warm Alabaster" aria-label="Warm Alabaster finish"></button>
+              <button type="button" class="swatch" data-mat="terracotta" title="Terracotta Clay" aria-label="Terracotta finish"></button>
+              <button type="button" class="swatch" data-mat="jade" title="Sage Jade" aria-label="Sage Jade finish"></button>
+              <button type="button" class="swatch" data-mat="obsidian" title="Obsidian & Gold" aria-label="Obsidian finish"></button>
+            </div>
+
+            <!-- Gesture hint -->
+            <div class="stage-hint" id="stageHint">
+              Drag to orbit 360&deg; &middot; Pinch or +/- to zoom
+            </div>
+          </div>
+
+          <!-- Pose Selector Dock -->
+          <div class="pose-dock" role="region" aria-label="Yoga posture switcher">
+            <button type="button" class="dock-nav" id="prevPoseBtn" aria-label="Previous posture">&larr;</button>
+            <div class="pose-pills" id="posePills" role="tablist" aria-label="Select a yoga posture"></div>
+            <button type="button" class="dock-nav" id="nextPoseBtn" aria-label="Next posture">&rarr;</button>
+            <button type="button" class="flow-toggle-btn" id="autoFlowBtn" aria-pressed="false">
+              <span class="play-icon" aria-hidden="true">&#9654;</span>
+              <span id="autoFlowLabel">Flow</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Copy + Live Inspector Column -->
+        <div class="inspector-column">
+          <p class="eyebrow">ZERO-DOWNLOAD WEBGL STUDIO</p>
+          <h1 class="hero-title">Every Asana, Sculpted in <em>Fluid 3D</em>.</h1>
+          <p class="hero-lead">
+            Inspect alignment from every angle without waiting on heavy 3D files. Procedurally sculpted in pure WebGL for effortless 60&nbsp;FPS smoothness across phones, tablets, and laptops.
+          </p>
+
+          <!-- Active Posture Inspector Card -->
+          <article class="inspector-card" aria-live="polite">
+            <div class="inspector-top">
+              <div>
+                <p class="sanskrit-name" id="poseSanskrit">Vrikshasana</p>
+                <h2 class="pose-name" id="poseName">Tree Pose</h2>
+              </div>
+              <span class="level-chip" id="poseLevel">Beginner</span>
+            </div>
+            <p class="pose-tagline" id="poseTagline">Rooted stillness meets lifted grace.</p>
+
+            <!-- Synced Breathing Pacer -->
+            <div class="breath-widget">
+              <div class="breath-visual">
+                <div class="breath-ring" id="breathRing"></div>
+                <span class="breath-sec" id="breathCount">4</span>
+              </div>
+              <div class="breath-copy">
+                <span class="breath-label">Synced 3D Breath Guide</span>
+                <strong class="breath-phase" id="breathPhase">Inhale softly</strong>
+                <span class="breath-pattern" id="breathPattern">4s inhale &middot; 2s hold &middot; 4s exhale</span>
+              </div>
+              <button type="button" class="breath-toggle" id="breathToggle" aria-pressed="true" title="Pause or resume breath guide">Pause</button>
+            </div>
+
+            <div class="meta-row">
+              <div class="meta-item">
+                <span class="meta-key">Focus Area</span>
+                <span class="meta-val" id="poseFocus">Ankles, Core &amp; Inner Thighs</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-key">Suggested Hold</span>
+                <span class="meta-val" id="poseHold">30 seconds</span>
+              </div>
+            </div>
+
+            <div class="cues-block">
+              <h3 class="cues-heading">Alignment Cues</h3>
+              <ul class="cues-list" id="poseCues"></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lightweight Architecture Section -->
+    <section id="architecture" class="section-band">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">ENGINEERED FOR LIGHTNESS</p>
+          <h2 class="section-title">Silky 3D on any screen, zero bloat.</h2>
+          <p class="section-sub">
+            Traditional 3D web experiences download tens of megabytes of meshes and stall mobile GPUs. Direkita&nbsp;3D synthesizes every joint, shadow, and woven mat line mathematically in milliseconds.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <span class="feature-metric">0 KB</span>
+            <h3>External 3D Assets</h3>
+            <p>No heavy GLB or texture downloads. The sculpted human figure, circular sanctuary mat, and breath halo are generated procedurally on boot.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-metric">~3.2k</span>
+            <h3>Sculpted Triangles</h3>
+            <p>Smooth lathe-profiled limbs paired with analytical contact shadows deliver studio-grade depth with virtually zero GPU memory pressure.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-metric">Auto</span>
+            <h3>Battery &amp; DPR Scaling</h3>
+            <p>Pauses rendering automatically when scrolled out of view or backgrounded, and adapts pixel density dynamically on lower-power phones.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-metric">360&deg;</span>
+            <h3>Touch-First Controls</h3>
+            <p>Native one-finger orbit, two-finger pinch zoom, scroll-safe layout, reduced-motion support, and an automatic 2D Canvas fallback.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Posture Library -->
+    <section id="library" class="section-band section-alt">
+      <div class="container">
+        <div class="library-header">
+          <div>
+            <p class="eyebrow">INTERACTIVE ASANA INDEX</p>
+            <h2 class="section-title">Explore all seven 3D postures.</h2>
+          </div>
+          <div class="filter-tabs" role="tablist" aria-label="Filter postures by category">
+            <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+            <button type="button" class="filter-btn" data-filter="standing">Standing</button>
+            <button type="button" class="filter-btn" data-filter="balance">Balance</button>
+            <button type="button" class="filter-btn" data-filter="floor">Floor</button>
+            <button type="button" class="filter-btn" data-filter="core">Core</button>
+          </div>
+        </div>
+        <div class="library-grid" id="libraryGrid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Flow Builder -->
+    <section id="flow-builder" class="section-band">
+      <div class="container">
+        <div class="flow-panel">
+          <div class="flow-panel-head">
+            <div>
+              <p class="eyebrow">CUSTOM SEQUENCE STUDIO</p>
+              <h2 class="section-title">Compose your own 3D Vinyasa flow.</h2>
+              <p class="section-sub">Pick postures in order, set your hold cadence, and watch the 3D sculpture morph smoothly through your routine.</p>
+            </div>
+            <div class="pace-picker" role="group" aria-label="Transition pace">
+              <span class="pace-label">Hold per pose</span>
+              <div class="pace-pills">
+                <button type="button" class="pace-btn" data-sec="4">4s</button>
+                <button type="button" class="pace-btn active" data-sec="6">6s</button>
+                <button type="button" class="pace-btn" data-sec="10">10s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="builder-body">
+            <div class="builder-bank">
+              <span class="builder-label">Tap to add to your sequence</span>
+              <div class="bank-chips" id="bankChips"></div>
+            </div>
+
+            <div class="builder-queue">
+              <div class="queue-header">
+                <span class="builder-label">Your Flow Sequence (<span id="queueCount">4</span> poses)</span>
+                <button type="button" class="text-btn" id="clearQueueBtn">Reset Default</button>
+              </div>
+              <ol class="queue-list" id="queueList"></ol>
+              <div class="queue-actions">
+                <button type="button" class="btn-primary" id="playCustomFlowBtn">Play Sequence in 3D &uarr;</button>
+                <span class="queue-duration" id="queueDuration">Total preview: 24s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gentle CTA Band -->
+    <section class="section-band cta-band">
+      <div class="container cta-box">
+        <div>
+          <p class="eyebrow">WEEKLY MINDFUL SEQUENCES</p>
+          <h2 class="section-title">Bring calm geometry to your daily mat.</h2>
+          <p class="section-sub">Receive one lightweight 3D posture flow every Sunday morning—designed for 5-minute mobility breaks on any device.</p>
+        </div>
+        <form class="cta-form" id="signupForm" novalidate>
+          <label class="sr-only" for="emailInput">Email address</label>
+          <input id="emailInput" name="email" type="email" placeholder="you@domain.com" autocomplete="email" required />
+          <input type="text" name="_honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit" class="btn-primary" id="signupSubmitBtn">Join Free</button>
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">DIREKITA <em>3D</em></span>
+      </div>
+      <p class="footer-note">Pure WebGL procedural yoga studio &middot; Contact: <a href="mailto:pt.direkita@gmail.com" class="footer-top">pt.direkita@gmail.com</a></p>
+      <a href="#studio" class="footer-top">Back to 3D Studio &uarr;</a>
+    </div>
+  </footer>
+
+  <script defer src="js/math3d.js"></script>
+  <script defer src="js/poses.js"></script>
+  <script defer src="js/engine3d.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
